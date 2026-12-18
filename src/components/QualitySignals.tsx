@@ -41,7 +41,7 @@ export function QualitySignals({ view }: { view: "sprint" | "ytd" }) {
 
       {!isSprint && (
         <p className="mt-5 text-xs text-text-muted">
-          Jira REST · November 20, 2026. Bounce-back and time in QA were last counted October 30.
+          Jira REST · December 18, 2026. Bounce-back and time in QA were last counted October 30.
         </p>
       )}
     </section>

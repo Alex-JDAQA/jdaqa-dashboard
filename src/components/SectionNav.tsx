@@ -17,7 +17,6 @@ const ytdOverviewSections = [
 const ytdAutomationSections = [
   { id: "auto-overview", label: "Overview" },
   { id: "modules", label: "Modules" },
-  { id: "orm", label: "ORM" },
   { id: "runs", label: "Runs" },
   { id: "by-project", label: "By Project" },
 ] as const;

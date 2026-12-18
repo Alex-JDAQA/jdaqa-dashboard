@@ -2,7 +2,7 @@ import type { KpiCard, KpiQuarter } from "./metrics";
 import type { SprintTicket } from "./sprintTickets";
 
 /**
- * Leadership quality signals — YTD figures Jira REST Nov 20, 2026.
+ * Leadership quality signals — YTD figures Jira REST Dec 18, 2026.
  * Bounce-back and time in QA stay the Oct 30 changelog count.
  * Sprint 44 figures refreshed Nov 20, 2026. QA tester is QA Owner (customfield_10630).
  * Only metrics the changelog/JQL can actually support. Escaped-to-prod is omitted:
@@ -19,15 +19,37 @@ const XRAY = '("Test", "Test Execution", "Test Plan", "Test Set", "Precondition"
 const PROJECTS = "YP, YCVC, RM, ARF, RWT";
 
 export const qualityMeta = {
-  pulled: "November 20, 2026",
-  window: "Jan – Nov 20, 2026",
+  pulled: "December 18, 2026",
+  window: "Jan – Dec 18, 2026",
   /** Product-bug series on the dashboard (infra, epic RWT-1195, and November sample epic RWT-1504 excluded). */
-  productBugsYtd: 264,
-  portfolioDoneYtd: 1594,
+  productBugsYtd: 298,
+  portfolioDoneYtd: 1904,
 };
 
 /** Open Highest product bugs created YTD that are still not Done — infra and RWT-1195 excluded. */
 export const openHighBugs: QualityTicket[] = [
+  {
+    key: "RWT-2070",
+    summary:
+      "CES — a bank user saw a request of a different bank because the request inherited the LO layout (occurred again after YP-1281)",
+    status: "QA Ready",
+    priority: "Highest",
+    category: "Bug",
+    ageDays: 0,
+    reporter: "Diego De Grandi",
+    url: "https://realwired.atlassian.net/browse/RWT-2070",
+  },
+  {
+    key: "RWT-1586",
+    summary:
+      "United Community Bank (UCBI): no vendors connected to Vendor Circle — client cannot vet about 1,400 vendor updates",
+    status: "PROD Ready",
+    priority: "Highest",
+    category: "Bug",
+    ageDays: 31,
+    reporter: "Diego De Grandi",
+    url: "https://realwired.atlassian.net/browse/RWT-1586",
+  },
   {
     key: "RWT-447",
     summary:
@@ -35,7 +57,7 @@ export const openHighBugs: QualityTicket[] = [
     status: "Won't Do",
     priority: "Highest",
     category: "Bug",
-    ageDays: 106,
+    ageDays: 134,
     reporter: "Ademir Mazer Junior",
     url: "https://realwired.atlassian.net/browse/RWT-447",
   },
@@ -46,41 +68,9 @@ export const openHighBugs: QualityTicket[] = [
     status: "Won't Do",
     priority: "Highest",
     category: "Bug",
-    ageDays: 102,
+    ageDays: 130,
     reporter: "Ademir Mazer Junior",
     url: "https://realwired.atlassian.net/browse/RWT-463",
-  },
-  {
-    key: "RWT-814",
-    summary: "Bank of Tampa — Parachute Technical Review failed on File 3897",
-    status: "Review",
-    priority: "Highest",
-    category: "Bug",
-    ageDays: 64,
-    reporter: "Trey Cavaliere",
-    url: "https://realwired.atlassian.net/browse/RWT-814",
-  },
-  {
-    key: "RWT-1528",
-    summary:
-      "Non-admin users can change any user, including making themselves admin, through the Employees module",
-    status: "Review",
-    priority: "Highest",
-    category: "Bug",
-    ageDays: 7,
-    reporter: "Estevao",
-    url: "https://realwired.atlassian.net/browse/RWT-1528",
-  },
-  {
-    key: "RWT-1586",
-    summary:
-      "United Community Bank (UCBI): no vendors connected to Vendor Circle — client cannot vet about 1,400 vendor updates",
-    status: "To Do",
-    priority: "Highest",
-    category: "Bug",
-    ageDays: 3,
-    reporter: "Diego De Grandi",
-    url: "https://realwired.atlassian.net/browse/RWT-1586",
   },
 ];
 
@@ -88,17 +78,17 @@ export const openHighBugs: QualityTicket[] = [
 export const sprintQaBounceTickets: QualityTicket[] = [];
 
 export const severityMix = {
-  openHigh: 30,
-  openHighest: 5,
-  openHighAndHighest: 35,
-  productOpenYtd: 106,
-  medianAgeDays: 94,
-  agedOver30: 28,
-  agedOver60: 25,
-  waitingPastQaHigh: 11,
-  jql: `project in (${PROJECTS}) AND issuetype = Bug AND created >= "2026-01-01" AND created < "2026-11-21" AND status != Done AND priority in (Highest, High) AND key not in (RWT-415, RWT-416, RWT-417, RWT-424, RWT-488, RWT-620, RWT-625, RWT-626, RWT-766, RWT-691, RWT-677, RWT-675) AND (parent is EMPTY OR parent not in (RWT-1195, RWT-1504)) AND issuetype NOT IN ${XRAY}`,
+  openHigh: 29,
+  openHighest: 4,
+  openHighAndHighest: 33,
+  productOpenYtd: 104,
+  medianAgeDays: 115,
+  agedOver30: 26,
+  agedOver60: 22,
+  waitingPastQaHigh: 5,
+  jql: `project in (${PROJECTS}) AND issuetype = Bug AND created >= "2026-01-01" AND created < "2026-12-19" AND status != Done AND priority in (Highest, High) AND key not in (RWT-415, RWT-416, RWT-417, RWT-424, RWT-488, RWT-620, RWT-625, RWT-626, RWT-766, RWT-691, RWT-677, RWT-675) AND (parent is EMPTY OR parent not in (RWT-1195, RWT-1504)) AND issuetype NOT IN ${XRAY}`,
   sourceNote:
-    'Jira REST Nov 20, 2026: YTD-created product bugs still not Done with priority Highest (5) or High (30) = 35. Median age 94 days (n=35); 28 ≥30 days; 25 ≥60 days. 11 of the 35 are Ready for PROD and 6 are Ready for Stage. Four are Won\'t Do (RWT-447, RWT-463, RWT-284, RWT-486) and still count because open means status != Done. Ready for PROD is in the Done status category, so statusCategory would hide the 11. Excludes documented Aug/Sep infrastructure tickets, epic RWT-1195, and November sample epic RWT-1504. RWT-899, Highest on the Oct 30 list, is now Done. Pre-2026 High leftovers (YP-27, YP-31) are out of the partnership window.',
+    'Jira REST Dec 18, 2026: YTD-created product bugs still not Done with priority Highest (4) or High (29) = 33. Median age 115 days (n=33); 26 are at least 30 days old; 22 are at least 60. Status: Won\'t Do 13, To Do 6, PROD Ready 5, CS Ready 3, Review 3, In Progress 2, QA Ready 1. Won\'t Do still counts because open means status != Done. Ready for PROD is now named PROD Ready, and Ready for Stage is now CS Ready. Current status Ready for PROD matches 0. Four left this set since Dec 10 because they are Done: RWT-368, RWT-381, RWT-1659, and RWT-1824. Three entered it: RWT-2033, RWT-2069, and RWT-2070. Excludes documented Aug/Sep infrastructure tickets, epic RWT-1195, and sample epic RWT-1504.',
 };
 
 /**
@@ -322,19 +312,20 @@ export const defectsPerDoneByMonth = [
   { month: "Aug 26", bugs: 35, done: 117, rate: 0.299 },
   { month: "Sep 26", bugs: 39, done: 110, rate: 0.355 },
   { month: "Oct 26", bugs: 42, done: 227, rate: 0.185 },
-  { month: "Nov 26", bugs: 19, done: 165, rate: 0.115 },
+  { month: "Nov 26", bugs: 26, done: 306, rate: 0.085 },
+  { month: "Dec 26", bugs: 27, done: 173, rate: 0.156 },
 ];
 
 export const defectsPerDone = {
-  ytdBugs: 264,
-  ytdDone: 1594,
-  ytdRate: 0.166,
+  ytdBugs: 298,
+  ytdDone: 1904,
+  ytdRate: 0.157,
   sepRate: 0.355,
   sprintBugsCreated: 4,
   sprintDone: 42,
   sprintRate: 0.095,
   sourceNote:
-    'Jira REST Nov 20, 2026: product bugs created in period (bugsByMonth; epic RWT-1195 excluded, and November also excludes sample epic RWT-1504) ÷ issues with status CHANGED TO Done across YP, YCVC, RM, ARF, and RWT, Xray types excluded. YTD 264 ÷ 1,594 = 0.166. September 39 ÷ 110 = 0.355. October 42 ÷ 227 = 0.185. November, through the 20th, 19 ÷ 165 = 0.115. The 1,594 is the unique YTD CHANGED TO Done count, not the monthly sum. Sprint 44 moved 42 issues to Done by Nov 20; 4 product bugs were created after the sprint opened on Nov 16 at 8:03 AM ET, excluding epics RWT-1195 and RWT-1504. 4 ÷ 42 = 0.095. Project throughput on the overview is a separate RWT-only series.',
+    'Jira REST Dec 18, 2026: product bugs created in period (bugsByMonth; epic RWT-1195 excluded, and from November sample epic RWT-1504 also excluded) ÷ issues with status CHANGED TO Done across YP, YCVC, RM, ARF, and RWT, Xray types excluded. YTD 298 ÷ 1,904 = 0.157. September 39 ÷ 110 = 0.355. October 42 ÷ 227 = 0.185. November 26 ÷ 306 = 0.085. December 1–18 is 27 ÷ 173 = 0.156. The 1,904 is the unique YTD CHANGED TO Done count, not the monthly sum. January–November Done counts match the Dec 10 file. Sprint 44 figures in this object are still the Nov 20 pull (42 Done, 4 product bugs) and were not refreshed with the YTD recount. Project throughput on the overview is a separate RWT-only series.',
 };
 
 /**
@@ -345,16 +336,16 @@ export const defectsPerDone = {
  * documented infra keys.
  */
 export const youConnectVolume = {
-  bugs: 82,
-  productBugsYtd: 264,
-  sharePercent: 31.1,
-  open: 25,
-  unresolvedPercent: 30.5,
+  bugs: 86,
+  productBugsYtd: 298,
+  sharePercent: 28.9,
+  open: 21,
+  unresolvedPercent: 24.4,
   ypCount: 20,
-  rwtCount: 62,
-  jql: `(project = YP OR (project = RWT AND labels in (YP, YC))) AND issuetype = Bug AND created >= "2026-01-01" AND created < "2026-11-21" AND labels not in (MUFG, Onboarding, VC, Standalone, ORM) AND (parent is EMPTY OR parent not in (RWT-310, RWT-224, RWT-107, RWT-1195, RWT-1504)) AND key not in (RWT-415, RWT-416, RWT-417, RWT-424, RWT-488, RWT-620, RWT-625, RWT-626, RWT-766, RWT-691, RWT-677, RWT-675) AND issuetype NOT IN ${XRAY}`,
+  rwtCount: 66,
+  jql: `(project = YP OR (project = RWT AND labels in (YP, YC))) AND issuetype = Bug AND created >= "2026-01-01" AND created < "2026-12-19" AND labels not in (MUFG, Onboarding, VC, Standalone, ORM) AND (parent is EMPTY OR parent not in (RWT-310, RWT-224, RWT-107, RWT-1195, RWT-1504)) AND key not in (RWT-415, RWT-416, RWT-417, RWT-424, RWT-488, RWT-620, RWT-625, RWT-626, RWT-766, RWT-691, RWT-677, RWT-675) AND issuetype NOT IN ${XRAY}`,
   sourceNote:
-    'Jira REST Nov 20, 2026: YouConnect product bugs = YP Bug tickets plus RWT Bugs labeled YP or YC (82 after documented infra, epic RWT-1195, and sample epic RWT-1504). Excludes MUFG and Onboarding labels, VC/Standalone/ORM labels, parents RWT-310 / RWT-224 / RWT-107 / RWT-1195 / RWT-1504, and documented infra. Jira `labels not in` also drops unlabeled YP bugs. YP 20, RWT 62. Share of the 264 YTD product-bug series = 82 ÷ 264 = 31.1%. Still not Done (status != Done) = 25 ÷ 82 = 30.5%. Not escaped-to-prod — Environment is empty.',
+    'Jira REST Dec 18, 2026: YouConnect product bugs = YP Bug tickets plus RWT Bugs labeled YP or YC (86 after documented infra, epic RWT-1195, and sample epic RWT-1504). Excludes MUFG and Onboarding labels, VC/Standalone/ORM labels, parents RWT-310 / RWT-224 / RWT-107 / RWT-1195 / RWT-1504, and documented infra. Jira `labels not in` also drops unlabeled YP bugs. YP 20, RWT 66. Share of the 298 YTD product-bug series = 86 ÷ 298 = 28.9%. Still not Done (status != Done) = 21 ÷ 86 = 24.4%. Not escaped-to-prod — Environment is empty.',
 };
 
 export const qaBounce = {
@@ -369,14 +360,14 @@ export const qaBounce = {
 };
 
 /**
- * Rest of the YouConnect-share denominator. Jira REST Oct 30, 2026.
- * First match wins, and YouConnect is taken first so 9/34, 18/53, 43/116, and 6/39 stay exact.
+ * Rest of the YouConnect-share denominator. Q1–Q3 are the Nov 20 mix; those ratios still match
+ * the Dec 18 JQL (9/34, 18/53, 43/116). Q4 was reclassified Dec 18 through Dec 18 and is 16/95.
+ * First match wins, and YouConnect is taken first.
  * Parachute: parent in (RWT-832, RWT-833, RWT-310), label Parachute or Standalone, or a
  * summary containing Parachute or AI Review. Vendor Circle: parent RWT-224, label VC, or
  * project YCVC. Customer banks: label CS. MUFG: label MUFG. Client self-serve: parent
  * RWT-60 or label ClientSelfServeCenter. Reporting: project RM or label RM. Onboarding:
- * label Onboarding. Other has none of those. Q4 includes the Oct 30 bugs RWT-1316,
- * RWT-1321, and RWT-1323, plus November product bugs through the 20th.
+ * label Onboarding. Other has none of those.
  */
 const youConnectShareMix = {
   Q1: [
@@ -406,11 +397,11 @@ const youConnectShareMix = {
     { label: "Client self-serve", count: 6 },
   ],
   Q4: [
-    { label: "Parachute", count: 26 },
-    { label: "YouConnect", count: 12 },
-    { label: "Other", count: 10 },
-    { label: "Customer banks", count: 8 },
-    { label: "Vendor Circle", count: 5 },
+    { label: "Parachute", count: 30 },
+    { label: "Other", count: 29 },
+    { label: "YouConnect", count: 16 },
+    { label: "Customer banks", count: 13 },
+    { label: "Vendor Circle", count: 7 },
   ],
 };
 
@@ -426,17 +417,17 @@ function quarterPoint(
     label,
     numeric: rounded,
     value: unit === "percent" ? `${text}%` : text,
-    note: note ?? (label === "Q4" ? "through Nov 20" : undefined),
+    note: note ?? (label === "Q4" ? "through Dec 18" : undefined),
     current: label === "Q4",
   };
 }
 
 /**
- * Same five signals, split by quarter. Status ratios Jira REST Nov 20, 2026.
+ * Same five signals, split by quarter. Status ratios Jira REST Dec 18, 2026.
  * Open High and YouConnect use bugs created in the quarter.
  * Bounce uses the quarter a ticket first entered QA in 2026, last counted Oct 30.
  * Time in QA uses visits that started in the quarter and lasted at least an hour, last counted Oct 30.
- * Q4 status ratios run Oct 1–Nov 20. Bounce and time in QA stay Oct 1–30.
+ * Q4 status ratios run Oct 1–Dec 18. Bounce and time in QA stay Oct 1–30.
  * QA Ready / QA In Progress were unused before June, so Q1 bounce and time are empty.
  */
 export const qualityQuarterCards: KpiCard[] = [
@@ -447,8 +438,8 @@ export const qualityQuarterCards: KpiCard[] = [
     quarters: [
       quarterPoint("Q1", (1 / 7) * 100, "percent"),
       quarterPoint("Q2", (10 / 19) * 100, "percent"),
-      quarterPoint("Q3", (15 / 44) * 100, "percent"),
-      quarterPoint("Q4", (9 / 36) * 100, "percent"),
+      quarterPoint("Q3", (9 / 29) * 100, "percent"),
+      quarterPoint("Q4", (13 / 49) * 100, "percent"),
     ],
     accent: "danger",
     subtext: "Still-open bugs created in the quarter",
@@ -461,7 +452,7 @@ export const qualityQuarterCards: KpiCard[] = [
       { ...quarterPoint("Q1", (9 / 34) * 100, "percent"), mix: youConnectShareMix.Q1 },
       { ...quarterPoint("Q2", (18 / 53) * 100, "percent"), mix: youConnectShareMix.Q2 },
       { ...quarterPoint("Q3", (43 / 116) * 100, "percent"), mix: youConnectShareMix.Q3 },
-      { ...quarterPoint("Q4", (12 / 61) * 100, "percent"), mix: youConnectShareMix.Q4 },
+      { ...quarterPoint("Q4", (16 / 95) * 100, "percent"), mix: youConnectShareMix.Q4 },
     ],
     accent: "blue",
     subtext: "YouConnect defects among product bugs",
@@ -473,8 +464,8 @@ export const qualityQuarterCards: KpiCard[] = [
     quarters: [
       quarterPoint("Q1", 0, "percent"),
       quarterPoint("Q2", (1 / 18) * 100, "percent"),
-      quarterPoint("Q3", (16 / 43) * 100, "percent"),
-      quarterPoint("Q4", (8 / 12) * 100, "percent"),
+      quarterPoint("Q3", (10 / 43) * 100, "percent"),
+      quarterPoint("Q4", (10 / 16) * 100, "percent"),
     ],
     accent: "amber",
     subtext: "YouConnect bugs from the quarter not Done",
@@ -519,7 +510,7 @@ export const qualityQuarterCards: KpiCard[] = [
 ];
 
 export const qualityQuarterSourceNote =
-  'Jira REST Nov 20, 2026 for status ratios. Q4 status window is Oct 1–Nov 20. Bounce and median time in QA remain the Oct 30 changelog count, so those two Q4 notes still say Oct 1–30. Open High: product bugs created in the quarter, still status != Done, priority Highest or High, divided by all product bugs from that quarter still not Done. Epic RWT-1195, November sample epic RWT-1504, and infra keys are excluded (RWT-415, RWT-416, RWT-417, RWT-424, RWT-488, RWT-620, RWT-625, RWT-626, RWT-766, RWT-691, RWT-677, RWT-675). Q1 1/7, Q2 10/19, Q3 15/44, Q4 9/36 (RWT-960, RWT-1018, RWT-1161, RWT-1162, RWT-1313, RWT-1407, RWT-1528, RWT-1586, RWT-1590). Four of the 35 YTD open High/Highest are Won\'t Do (RWT-447, RWT-463, RWT-284, RWT-486). Q4 product bugs: created >= "2026-10-01" AND created < "2026-11-21" AND (parent is EMPTY OR parent not in (RWT-1195, RWT-1504)) AND the infra keys excluded = 61; 36 are status != Done. YouConnect share: YP bugs plus RWT bugs labeled YP or YC, excluding MUFG/Onboarding/VC/Standalone/ORM and parents RWT-310, RWT-224, RWT-107, RWT-1195, RWT-1504. Unlabeled YP bugs drop out because Jira `labels not in` does not match an empty labels field. Q1 9/34, Q2 18/53, Q3 43/116, Q4 12/61. YouConnect still open: Q1 0/9, Q2 1/18, Q3 16/43, Q4 8/12 (RWT-1188, RWT-1309, RWT-1313, RWT-1503, RWT-1520, RWT-1528, RWT-1590, RWT-1594). Bounce stays the Oct 30 changelog: cohorted by first 2026 entry into QA Ready / QA In Progress. Changelog uses both "QA In Progress" and "QA in Progress". "Ready for QA" and "QA" do not count. A bounce is a later return after leaving QA for any other column. Moving between the two QA statuses is not a bounce. Q1–Q3 include a return that left QA for Blocked or Hold. Q4 counts Hold and does not count a return that left QA for Blocked. Q1 0 (lane unused), Q2 8/84, Q3 75/318, Q4 3/122 (RWT-780, RWT-868, RWT-928). Median time stays the Oct 30 changelog: completed visits starting in the quarter and lasting ≥1 hour. Q1 none, Q2 2.0 days (n=44, median 47.8 hours), Q3 1.2 days (n=285, median 29.3 hours), Q4 0.8 days (n=117, median 18.9 hours). The time-in-QA change chip compares that October median with the Oct 2 report: the median then was 1.2 days and October visits are 0.8 days. YouConnect share mix uses the same product-bug denominator. First match wins, and YouConnect is taken first. Then Parachute (parent in (RWT-832, RWT-833, RWT-310), label Parachute or Standalone, or a summary containing Parachute or AI Review), Vendor Circle (parent RWT-224, label VC, or project YCVC), Customer banks (label CS), MUFG (label MUFG), Client self-serve (parent RWT-60 or label ClientSelfServeCenter), Reporting (project RM or label RM), Onboarding (label Onboarding). Other has none of those. Q1: 14 Vendor Circle, 9 YouConnect, 6 Reporting, 4 Other, 1 Onboarding (34). Q2: 18 YouConnect, 11 Client self-serve, 9 Reporting, 5 Vendor Circle, 5 Other, 3 Customer banks, 1 Parachute, 1 Onboarding (53). Q3: 43 YouConnect, 20 Customer banks, 16 Parachute, 15 Vendor Circle, 8 MUFG, 8 Other, 6 Client self-serve (116). Q4: 26 Parachute, 12 YouConnect, 10 Other, 8 Customer banks, 5 Vendor Circle (61).';
+  'Jira REST Dec 18, 2026 for status ratios. Q4 status window is Oct 1–Dec 18. Bounce and median time in QA remain the Oct 30 changelog count, so those two Q4 notes still say Oct 1–30. Open High: product bugs created in the quarter, still status != Done, priority Highest or High, divided by all product bugs from that quarter still not Done. Epic RWT-1195, sample epic RWT-1504, and infra keys are excluded (RWT-415, RWT-416, RWT-417, RWT-424, RWT-488, RWT-620, RWT-625, RWT-626, RWT-766, RWT-691, RWT-677, RWT-675). Q1 1/7, Q2 10/19, Q3 9/29, Q4 13/49 (RWT-960, RWT-1018, RWT-1162, RWT-1313, RWT-1407, RWT-1586, RWT-1650, RWT-1813, RWT-1850, RWT-1907, RWT-2033, RWT-2069, RWT-2070). Thirteen of the 33 YTD open High/Highest are Won\'t Do. Q4 product bugs: created >= "2026-10-01" AND created < "2026-12-19" AND (parent is EMPTY OR parent not in (RWT-1195, RWT-1504)) AND the infra keys excluded = 95; 49 are status != Done. YouConnect share: YP bugs plus RWT bugs labeled YP or YC, excluding MUFG/Onboarding/VC/Standalone/ORM and parents RWT-310, RWT-224, RWT-107, RWT-1195, RWT-1504. Unlabeled YP bugs drop out because Jira `labels not in` does not match an empty labels field. Q1 9/34, Q2 18/53, Q3 43/116, Q4 16/95. YouConnect still open: Q1 0/9, Q2 1/18, Q3 10/43, Q4 10/16 (RWT-1313, RWT-1503, RWT-1520, RWT-1594, RWT-1650, RWT-1807, RWT-1810, RWT-1907, RWT-2011, RWT-2069). Bounce stays the Oct 30 changelog: cohorted by first 2026 entry into QA Ready / QA In Progress. Changelog uses both "QA In Progress" and "QA in Progress". "Ready for QA" and "QA" do not count. A bounce is a later return after leaving QA for any other column. Moving between the two QA statuses is not a bounce. Q1–Q3 include a return that left QA for Blocked or Hold. Q4 counts Hold and does not count a return that left QA for Blocked. Q1 0 (lane unused), Q2 8/84, Q3 75/318, Q4 3/122 (RWT-780, RWT-868, RWT-928). Median time stays the Oct 30 changelog: completed visits starting in the quarter and lasting ≥1 hour. Q1 none, Q2 2.0 days (n=44, median 47.8 hours), Q3 1.2 days (n=285, median 29.3 hours), Q4 0.8 days (n=117, median 18.9 hours). The time-in-QA change chip compares that October median with the Oct 2 report: the median then was 1.2 days and October visits are 0.8 days. YouConnect share mix uses the same product-bug denominator. First match wins, and YouConnect is taken first. Then Parachute (parent in (RWT-832, RWT-833, RWT-310), label Parachute or Standalone, or a summary containing Parachute or AI Review), Vendor Circle (parent RWT-224, label VC, or project YCVC), Customer banks (label CS), MUFG (label MUFG), Client self-serve (parent RWT-60 or label ClientSelfServeCenter), Reporting (project RM or label RM), Onboarding (label Onboarding). Other has none of those. Q1: 14 Vendor Circle, 9 YouConnect, 6 Reporting, 4 Other, 1 Onboarding (34). Q2: 18 YouConnect, 11 Client self-serve, 9 Reporting, 5 Vendor Circle, 5 Other, 3 Customer banks, 1 Parachute, 1 Onboarding (53). Q3: 43 YouConnect, 20 Customer banks, 16 Parachute, 15 Vendor Circle, 8 MUFG, 8 Other, 6 Client self-serve (116). Q4: 30 Parachute, 29 Other, 16 YouConnect, 13 Customer banks, 7 Vendor Circle (95).';
 
 export const timeInQa = {
   completedVisits: 672,

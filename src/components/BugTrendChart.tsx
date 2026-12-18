@@ -10,7 +10,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { bugsByMonth, bugsByProject } from "../data/metrics";
+import { bugsByMonth, bugsByProject, type BugMonth } from "../data/metrics";
+
+function hasBugCount(month: BugMonth) {
+  return month.detected > 0 || month.resolved > 0;
+}
 
 function ChartTooltip({
   active,
@@ -39,6 +43,7 @@ function ChartTooltip({
 
 export function BugTrendChart() {
   const [expandedProject, setExpandedProject] = useState<string | null>(null);
+  const chartMonths = bugsByMonth.filter(hasBugCount);
   const ytdDetected = bugsByMonth.reduce((sum, m) => sum + m.detected, 0);
   const ytdResolved = bugsByMonth.reduce((sum, m) => sum + m.resolved, 0);
 
@@ -53,14 +58,14 @@ export function BugTrendChart() {
         <div>
           <h2 className="text-lg font-semibold text-text">Bugs Detected & Resolved</h2>
           <p className="mt-0.5 text-sm text-text-muted">
-            Year-to-date · product bugs across all five projects · Jan 1 – Nov 20, 2026
+            Year-to-date · RWT · May – Dec 18, 2026
           </p>
         </div>
       </div>
 
       <div className="h-72">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={bugsByMonth} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <BarChart data={chartMonths} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid stroke="#2a3347" strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="month"
@@ -81,22 +86,26 @@ export function BugTrendChart() {
       </div>
 
       <p className="mt-4 rounded-lg border border-border-subtle bg-surface-overlay px-3 py-2 text-xs leading-relaxed text-text-muted">
-        Detected = Bug tickets whose Jira Created date falls in that month, counted across YP,
-        YCVC, RM, ARF and RWT so the trend is comparable month to month. Resolved means status
-        is Done today. Jira REST Nov 20, 2026. {ytdDetected} detected · {ytdResolved} resolved
-        YTD. August excludes 8 infrastructure tickets; September excludes 4. October and
-        November exclude epic RWT-1195. November also excludes sample epic RWT-1504.
-        November's write-up is the Nov 20 read of 19. October's write-up stays the Oct 30
-        read of 39.
+        Detected = RWT Bug tickets created that month. Resolved means status is Done today.
+        YP, YCVC, RM, and ARF are archived and left out. Jira REST Dec 18, 2026. {ytdDetected}{" "}
+        detected · {ytdResolved} resolved YTD. August excludes 8 infrastructure tickets;
+        September excludes 4. October, November, and December exclude epic RWT-1195. November
+        also excludes sample epic RWT-1504. January–April had no RWT product bugs. November is
+        the full month (26). December is Dec 1–18 (27).
       </p>
 
       <div className="mt-6 border-t border-border-subtle pt-5">
-        <p className="mb-3 text-xs font-medium tracking-wide text-text-muted uppercase">
-          Per-project breakdown
+        <p className="mb-1 text-xs font-medium tracking-wide text-text-muted uppercase">
+          By board
+        </p>
+        <p className="mb-3 text-xs leading-relaxed text-text-muted">
+          YP + VC + Onboarding is RWT bugs labeled YP, VC, Onboarding, Support, or CS.
+          Projects & Features is every other RWT product bug. The two rows add up to the chart.
         </p>
         <div className="space-y-2">
           {bugsByProject.map((project) => {
             const isExpanded = expandedProject === project.projectId;
+            const months = project.months.filter(hasBugCount);
             const ytdDetected = project.months.reduce((sum, m) => sum + m.detected, 0);
             const ytdResolved = project.months.reduce((sum, m) => sum + m.resolved, 0);
 
@@ -134,8 +143,8 @@ export function BugTrendChart() {
 
                 {isExpanded && (
                   <div className="border-t border-border-subtle px-4 py-3">
-                    <div className="grid grid-cols-4 gap-2 text-center text-xs sm:grid-cols-6 lg:grid-cols-11">
-                      {project.months.map((month) => (
+                    <div className="grid grid-cols-4 gap-2 text-center text-xs sm:grid-cols-4 lg:grid-cols-8">
+                      {months.map((month) => (
                         <div key={month.month} className="rounded-lg bg-surface p-2">
                           <p className="text-text-muted">{month.month}</p>
                           <p className="mt-1 font-semibold text-warning">{month.detected}</p>

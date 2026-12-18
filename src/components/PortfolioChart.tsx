@@ -51,7 +51,7 @@ export function PortfolioChart() {
         <div>
           <h2 className="text-lg font-semibold text-text">Project Throughput</h2>
           <p className="mt-1 text-sm text-text-muted">
-            Created vs Ready for PROD or Done · RWT Consolidated · May – Nov 20, 2026
+            Created vs Ready for PROD or Done · RWT Consolidated · May – Dec 18, 2026
           </p>
           <p className="mt-2 text-xs leading-relaxed text-text-muted">
             {throughputNarrative.description}
@@ -85,7 +85,7 @@ export function PortfolioChart() {
         <p className="mb-3 text-xs font-medium tracking-wide text-text-muted uppercase">
           Month by month
         </p>
-        <div className="grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4 lg:grid-cols-7">
+        <div className="grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4 lg:grid-cols-8">
           {throughputChartMonths.map((month) => (
             <div key={month.month} className="rounded-lg bg-surface p-2">
               <p className="text-text-muted">{month.month}</p>

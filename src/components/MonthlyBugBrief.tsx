@@ -14,6 +14,7 @@ const pipelineColor: Record<string, string> = {
   "Ready for Stage": "bg-warning",
   Review: "bg-[#a78bfa]",
   "In Progress": "bg-[#38bdf8]",
+  "QA Ready": "bg-violet-400",
   Hold: "bg-[#94a3b8]",
   "To Do": "bg-text-muted",
 };

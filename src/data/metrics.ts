@@ -3,15 +3,16 @@
  * Point-in-time 6-month pre/post report frozen at git tag: point-in-time-6mo-contract
  *
  * Sources:
- * - Project throughput Jan 1–Nov 20 2026: Jira REST, project = RWT only.
+ * - Project throughput Jan 1–Dec 18 2026: Jira REST, project = RWT only.
  *   Excludes Xray artifacts by their real issue-type names — "Test" (not "Xray Test"),
  *   Test Execution / Test Plan / Test Set / Precondition. The green series counts
- *   status CHANGED TO ("Ready for PROD", Done) in the calendar month. A ticket
- *   that entered both columns in the same month counts once.
- *   Counted Nov 20, 2026. November is through the 20th.
+ *   status CHANGED TO ("Ready for PROD", "PROD Ready", Done) in the calendar month.
+ *   The column was renamed PROD Ready. A ticket that entered under either name
+ *   counts once. January–November have no PROD Ready transitions.
+ *   Counted Dec 18, 2026. December is through the 18th. November is a full month.
  * - QA close-outs: assignee WAS the JDAQA accounts through October. QA Owner
- *   (customfield_10630) is empty on every one of those Done tickets. November counts
- *   a Done ticket once if a JDAQA account was the assignee or is the QA Owner.
+ *   (customfield_10630) is empty on every one of those Done tickets. From November,
+ *   a Done ticket counts once if a JDAQA account was the assignee or is the QA Owner.
  *   The developer stays the assignee. Eve as QA Owner is not in the JDAQA set.
  * - Sprint: Sprint 44 (board 271, Nov 16 – Nov 23), the single active sprint. QA tester is QA Owner (customfield_10630). Assignee stays the developer.
  * - Team: Alex Norwood, Chester Cabia, Marvis Medrano, Rishi Kumar (ORM epic RWT-107)
@@ -44,8 +45,8 @@ export type YtdSubView = "overview" | "automation";
 export const dashboardMeta = {
   title: "JDAQA Dashboard",
   partnershipStart: "January 1, 2026",
-  reportingPeriod: "Sprint 44 · Nov 16 – Nov 23 · YTD through Nov 20, 2026",
-  lastUpdated: "November 20, 2026",
+  reportingPeriod: "Sprint 44 · Nov 16 – Nov 23 · YTD through Dec 18, 2026",
+  lastUpdated: "December 18, 2026",
   team: "JDAQA",
   client: "RealWired",
   archiveTag: "point-in-time-6mo-contract",
@@ -146,15 +147,16 @@ export type PortfolioMonth = {
 };
 
 /**
- * RWT Consolidated monthly throughput. Jira REST Nov 20, 2026.
+ * RWT Consolidated monthly throughput. Jira REST Dec 18, 2026.
  * Xray artifacts excluded ("Test", Test Execution, Test Plan, Test Set, Precondition).
  * Created = created in the calendar month. Resolved = status CHANGED TO
- * ("Ready for PROD", Done) DURING that calendar month (last day inclusive).
- * A ticket that entered both columns in the same month is counted once.
- * November is through Nov 20. 113 of October's 415 created tickets are the
- * Oct 29 YC Security & Tech Debt register (epic RWT-1195 plus 112 children).
- * None of those entered Ready for PROD or Done in October. Delivery for the
- * old YP, YCVC, RM, and ARF projects is tracked on this board.
+ * ("Ready for PROD", "PROD Ready", Done) DURING that calendar month (last day inclusive).
+ * The column was renamed PROD Ready. A ticket that entered under either name counts once.
+ * December is through Dec 18. November is the full month. 113 of October's
+ * 415 created tickets are the Oct 29 YC Security & Tech Debt register
+ * (epic RWT-1195 plus 112 children). None of those entered Ready for PROD
+ * or Done in October. Delivery for the old YP, YCVC, RM, and ARF projects
+ * is tracked on this board.
  */
 export const portfolioByMonth: PortfolioMonth[] = [
   { month: "Jan 26", created: 1, resolved: 0, resolutionRate: 0 },
@@ -167,7 +169,8 @@ export const portfolioByMonth: PortfolioMonth[] = [
   { month: "Aug 26", created: 256, resolved: 122, resolutionRate: 48 },
   { month: "Sep 26", created: 237, resolved: 141, resolutionRate: 59 },
   { month: "Oct 26", created: 415, resolved: 234, resolutionRate: 56 },
-  { month: "Nov 26", created: 303, resolved: 198, resolutionRate: 65 },
+  { month: "Nov 26", created: 481, resolved: 327, resolutionRate: 68 },
+  { month: "Dec 26", created: 265, resolved: 189, resolutionRate: 71 },
 ];
 
 /** Chart window. January–April stay in the year total; RWT intake then was 17 created and none reached Ready for PROD or Done. */
@@ -187,38 +190,38 @@ export const issueThroughputSummary = {
   resolutionRatePercent:
     Math.round((portfolioResolvedYtd / portfolioCreatedYtd) * 1000) / 10,
   /** Distinct tickets that entered Ready for PROD or Done at least once YTD. */
-  uniqueReachedReadyForProdOrDoneYtd: 847,
+  uniqueReachedReadyForProdOrDoneYtd: 1141,
   /** YTD-created tickets that entered Ready for PROD or Done during the window. */
-  ytdCreatedReachedReadyForProdOrDone: 846,
-  /** YTD-created tickets sitting in Ready for PROD or Done on the Nov 20 count. */
-  currentlyReadyForProdOrDoneOfCreatedYtd: 836,
-  period: "Jan 2026 – Nov 20, 2026",
+  ytdCreatedReachedReadyForProdOrDone: 1139,
+  /** YTD-created tickets sitting in PROD Ready or Done on the Dec 18 count. */
+  currentlyReadyForProdOrDoneOfCreatedYtd: 1075,
+  period: "Jan 2026 – Dec 18, 2026",
   sourceNote:
-    'Jira REST /rest/api/3/search/approximate-count on Nov 20, 2026. RWT only. Created: project = RWT AND created >= "2026-01-01" AND created < "2026-11-21" AND issuetype NOT IN ("Test", "Test Execution", "Test Plan", "Test Set", "Precondition") = 1,611. Monthly series is status CHANGED TO ("Ready for PROD", Done) DURING each calendar month, November through the 20th (Jan 0, Feb 0, Mar 0, Apr 0, May 7, Jun 77, Jul 132, Aug 122, Sep 141, Oct 234, Nov 198; sum 911). Same-month Done-only counts: May 7, Jun 72, Jul 82, Aug 117, Sep 109, Oct 227, Nov 165. Unique YTD CHANGED TO ("Ready for PROD", Done) DURING ("2026-01-01", "2026-11-20") = 847. YTD-created tickets that entered either column in that window = 846. status in ("Ready for PROD", Done) among YTD-created on Nov 20 = 836. parent = RWT-1195 AND created >= "2026-10-01" AND created < "2026-11-01" = 112 children; the epic itself was created Oct 29, so the October register is 113. None of those entered either column in October. parent = RWT-1195 AND created >= "2026-11-01" AND created < "2026-11-21" = 8. parent = RWT-1195 AND status CHANGED TO ("Ready for PROD", Done) DURING ("2026-11-01", "2026-11-20") = 6. October created on this pull is 415; the Oct 30 file held 404 for created < "2026-10-31", and that same window is now 415. The 11 are not children of RWT-1195. November created by type: Task 169, Story 88, Bug 27, Epic 12, Sub-task 4, Tech Debt 3. Quarterly Ready for PROD or Done vs intake: Q1 0/10 = 0%, Q2 84/212 = 39.6%, Q3 395/671 = 58.9%, Q4 432/718 = 60.2% (Oct 1–Nov 20, register included). Outside the October register, October is 234/302 = 77.5%.',
+    'Jira REST /rest/api/3/search/approximate-count on Dec 18, 2026. RWT only. Created: project = RWT AND created >= "2026-01-01" AND created < "2026-12-19" AND issuetype NOT IN ("Test", "Test Execution", "Test Plan", "Test Set", "Precondition") = 2,054. The Ready for PROD column is now named PROD Ready. Monthly series is status CHANGED TO ("Ready for PROD", "PROD Ready", Done) DURING each calendar month, so a ticket that entered under either name counts once. January–November have no PROD Ready transitions and match the Dec 10 file (Jan 0, Feb 0, Mar 0, Apr 0, May 7, Jun 77, Jul 132, Aug 122, Sep 141, Oct 234, Nov 327). December through the 18th is 189. Sum 1,229. Same-month Done-only counts are unchanged through November; December Done-only is 172. Unique YTD CHANGED TO ("Ready for PROD", "PROD Ready", Done) DURING ("2026-01-01", "2026-12-18") = 1,141. YTD-created tickets that entered the column or Done in that window = 1,139. status in ("PROD Ready", Done) among YTD-created on Dec 18 = 1,075. Current status Ready for PROD matches 0. The Dec 1–10 created slice is now 139 (135 on Dec 10). The Dec 1–10 slice of status CHANGED TO ("Ready for PROD", Done) is now 99 (94 on Dec 10); adding PROD Ready does not change that slice. parent = RWT-1195 AND created >= "2026-10-01" AND created < "2026-11-01" = 112 children; the epic itself was created Oct 29, so the October register is 113. None of those entered either column in October. parent = RWT-1195 created in November = 10. parent = RWT-1504 created in November = 13. parent = RWT-1195 created December 1–18 = 5, and 8 children entered either column in December. December created by type: Task 180, Story 22, Bug 32, Epic 19, Sub-task 12. Quarterly Ready for PROD or Done vs intake: Q1 0/10 = 0%, Q2 84/212 = 39.6%, Q3 395/671 = 58.9%, Q4 750/1,161 = 64.6% (Oct 1–Dec 18, register included). Outside the October register, October is 234/302 = 77.5%.',
 };
 
 /**
  * QA-lane resolved throughput. A ticket moved to Done in the YTD window and a
  * JDAQA tester handled it.
  * Through October the tester is assignee WAS the five JDAQA account IDs.
- * QA Owner is empty on every one of those Done tickets (0 through Oct 30).
- * November also counts current QA Owner in those same accounts, because the
+ * QA Owner is empty on every one of those Done tickets (0 through Oct 31).
+ * From November a close-out also counts current QA Owner in those same accounts, because the
  * developer stays the assignee. A ticket that matches both is counted once.
- * Eve (account 712020:7f20ae5d-d02e-4a35-b817-73590e53fdf5) is QA Owner on 16
+ * Eve (account 712020:7f20ae5d-d02e-4a35-b817-73590e53fdf5) is QA Owner on other
  * tickets and is not in this set. resolutiondate is empty on most RWT tickets.
- * Jira REST Nov 20, 2026.
+ * Jira REST Dec 18, 2026. December close-outs use the same QA Owner rule as November.
  */
-export const qaResolvedJql = `project in (YP, YCVC, RM, ARF, RWT) AND status CHANGED TO Done DURING ("2026-01-01", "2026-11-20") AND ((assignee WAS "712020:5085ca47-c432-421e-9b43-03ed76c1f0f1" OR assignee WAS "712020:b10ccd52-f0b3-4a52-b6da-285cb8352b30" OR assignee WAS "712020:3928f4f1-270a-41a8-9bd7-d2da1ebaf5c7" OR assignee WAS "712020:74309a28-b6a3-48f1-87cc-9d4c7d7f133b" OR assignee WAS "712020:c3aefbf1-a2de-4f47-888e-aa420021a8fd") OR "QA Owner" in ("712020:5085ca47-c432-421e-9b43-03ed76c1f0f1", "712020:b10ccd52-f0b3-4a52-b6da-285cb8352b30", "712020:3928f4f1-270a-41a8-9bd7-d2da1ebaf5c7", "712020:74309a28-b6a3-48f1-87cc-9d4c7d7f133b", "712020:c3aefbf1-a2de-4f47-888e-aa420021a8fd")) AND issuetype NOT IN ("Test", "Test Execution", "Test Plan", "Test Set", "Precondition")`;
+export const qaResolvedJql = `project in (YP, YCVC, RM, ARF, RWT) AND status CHANGED TO Done DURING ("2026-01-01", "2026-12-18") AND ((assignee WAS "712020:5085ca47-c432-421e-9b43-03ed76c1f0f1" OR assignee WAS "712020:b10ccd52-f0b3-4a52-b6da-285cb8352b30" OR assignee WAS "712020:3928f4f1-270a-41a8-9bd7-d2da1ebaf5c7" OR assignee WAS "712020:74309a28-b6a3-48f1-87cc-9d4c7d7f133b" OR assignee WAS "712020:c3aefbf1-a2de-4f47-888e-aa420021a8fd") OR "QA Owner" in ("712020:5085ca47-c432-421e-9b43-03ed76c1f0f1", "712020:b10ccd52-f0b3-4a52-b6da-285cb8352b30", "712020:3928f4f1-270a-41a8-9bd7-d2da1ebaf5c7", "712020:74309a28-b6a3-48f1-87cc-9d4c7d7f133b", "712020:c3aefbf1-a2de-4f47-888e-aa420021a8fd")) AND issuetype NOT IN ("Test", "Test Execution", "Test Plan", "Test Set", "Precondition")`;
 
-/** Unique tickets matching qaResolvedJql. Monthly close-outs sum to 402 (8 tickets Done in more than one month, all before November). */
-const qaResolvedYtd = 394;
+/** Unique tickets matching qaResolvedJql. Monthly close-outs sum to 474 (9 tickets Done in more than one month). */
+const qaResolvedYtd = 465;
 const qaResolvedMonths = portfolioByMonth.length;
 
 /**
  * QA-lane flow by month. January–October closed = assignee WAS JDAQA and status CHANGED TO Done.
- * November closed = that assignee test OR QA Owner is a JDAQA tester. Counted once.
+ * November and December closed = that assignee test OR QA Owner is a JDAQA tester. Counted once.
  * Reached QA uses the same split. Lane statuses are unused before June.
- * November is through Nov 20. October reached QA was recounted at 75 (the Oct 30 file had 72).
+ * December is through Dec 18. November is the full month.
  */
 export const qaLaneByMonth = [
   { month: "Jan 26", reachedQa: 0, closed: 2, boardDone: 79 },
@@ -231,7 +234,8 @@ export const qaLaneByMonth = [
   { month: "Aug 26", reachedQa: 51, closed: 48, boardDone: 117 },
   { month: "Sep 26", reachedQa: 65, closed: 26, boardDone: 110 },
   { month: "Oct 26", reachedQa: 75, closed: 73, boardDone: 227 },
-  { month: "Nov 26", reachedQa: 32, closed: 31, boardDone: 165 },
+  { month: "Nov 26", reachedQa: 53, closed: 55, boardDone: 306 },
+  { month: "Dec 26", reachedQa: 40, closed: 48, boardDone: 173 },
 ] as const;
 
 /** Months with a real QA-lane arrival count. Jan–May statuses were not in use. */
@@ -251,7 +255,7 @@ function inQuarter(monthLabel: string, months: readonly string[]) {
   return months.includes(monthLabel.slice(0, 3));
 }
 
-/** Average monthly QA-lane close-outs in each quarter. Q4 is October plus November 1–20. */
+/** Average monthly QA-lane close-outs in each quarter. Q4 includes December 1–18. */
 export const qaResolvedByQuarter = quarterDefs.map((quarter) => {
   const rows = qaLaneByMonth.filter((row) => inQuarter(row.month, quarter.months));
   const total = rows.reduce((sum, row) => sum + row.closed, 0);
@@ -286,15 +290,15 @@ export const qaIssueThroughputSummary = {
   avgResolvedPerMonth:
     Math.round((qaResolvedYtd / qaResolvedMonths) * 10) / 10,
   totalResolvedYtd: qaResolvedYtd,
-  monthlyCloseoutsYtd: 402,
+  monthlyCloseoutsYtd: 474,
   avgReachedPerMonth:
     Math.round((qaReachedActiveTotal / qaLaneActiveMonths.length) * 10) / 10,
   reachedMonths: qaLaneActiveMonths.length,
-  reachedPeriod: "Jun 2026 – Nov 20, 2026",
-  period: "Jan 2026 – Nov 20, 2026",
+  reachedPeriod: "Jun 2026 – Dec 18, 2026",
+  period: "Jan 2026 – Dec 18, 2026",
   byQuarter: qaResolvedByQuarter,
   sourceNote:
-    'Jira REST Nov 20, 2026. Close-outs January–October are assignee WAS the five JDAQA account IDs and status CHANGED TO Done: Jan 2, Feb 4, Mar 59, Apr 48, May 34, Jun 40, Jul 37, Aug 48, Sep 26, Oct 73. "QA Owner" in those accounts AND status CHANGED TO Done DURING ("2026-01-01", "2026-10-30") = 0. November DURING ("2026-11-01", "2026-11-20"): assignee WAS = 29, QA Owner in the JDAQA accounts = 14, either = 31. The two that have a QA Owner and were never assigned to JDAQA are RWT-1389 (Marvs Medrano, assignee Jose Rivas) and RWT-1430 (Marvs Medrano, assignee Jose Rivas). Nov 16–20, after Sprint 44 opened: assignee WAS = 5, QA Owner = 1, either = 6. QA Owner is set on 50 tickets for Alex (2), Chester (24), or Marvis (24). Rishi has none. Eve is QA Owner on 16 other tickets and is not counted. Unique YTD matching qaResolvedJql = 394. Monthly close-outs sum to 402; 8 tickets moved to Done in two months, all before November. Quarter averages: Q1 21.7 (65/3), Q2 40.7 (122/3), Q3 37 (111/3), Q4 52 (104/2). Reached QA January–October is status CHANGED TO ("QA Ready", "QA In Progress") AND assignee WAS JDAQA: Jun 49, Jul 88, Aug 51, Sep 65, Oct 75 (Oct 1–30 recount was 72 on the Oct 30 file). November reached QA uses assignee WAS OR QA Owner = 32 (assignee 22, QA Owner 26).',
+    'Jira REST Dec 18, 2026. Close-outs January–October are assignee WAS the five JDAQA account IDs and status CHANGED TO Done, and they match the Dec 10 file: Jan 2, Feb 4, Mar 59, Apr 48, May 34, Jun 40, Jul 37, Aug 48, Sep 26, Oct 73. "QA Owner" in those accounts AND status CHANGED TO Done DURING ("2026-01-01", "2026-10-31") = 0. November DURING ("2026-11-01", "2026-11-30") is still either = 55 (assignee WAS = 45, QA Owner = 27). December DURING ("2026-12-01", "2026-12-18"): assignee WAS = 31, QA Owner = 35, either = 48. Seventeen have a QA Owner and no JDAQA assignee history: RWT-405, RWT-930, RWT-1384, RWT-1433, RWT-1498, RWT-1554, RWT-1569, RWT-1659, RWT-1663, RWT-1767, RWT-1801, RWT-1819, RWT-1839, RWT-1851, RWT-1853, RWT-1854, RWT-1881. Eve as QA Owner is not counted. Unique YTD matching qaResolvedJql = 465. Monthly close-outs sum to 474; the gap is 9 tickets that moved to Done in two months. Quarter averages: Q1 21.7 (65/3), Q2 40.7 (122/3), Q3 37 (111/3), Q4 58.7 (176/3). Reached QA January–October is unchanged: Jun 49, Jul 88, Aug 51, Sep 65, Oct 75. November reached QA is still 53. December reached QA = 40 (assignee 9, QA Owner 34).',
 };
 
 export const manualCoverageSummary = {
@@ -321,10 +325,10 @@ export const ytdKpiCards: KpiCard[] = [
       label: quarter.label,
       value: formatQuarterNumber(quarter.avgPerMonth),
       numeric: quarter.avgPerMonth,
-      note: quarter.partial ? "Oct–Nov 20" : undefined,
+      note: quarter.partial ? "through Dec 18" : undefined,
       detail:
         quarter.label === "Q4"
-          ? "Average of October (73, assignee history) and November (31). November counts a Done ticket once when a JDAQA tester was the assignee or is the QA Owner. The developer stays the assignee."
+          ? "Average of October (73), November (55), and December 1–18 (48). From November, a Done ticket counts once when a JDAQA tester was the assignee or is the QA Owner. The developer stays the assignee."
           : undefined,
       current: quarter.label === "Q4",
     })),
@@ -342,7 +346,7 @@ export const ytdKpiCards: KpiCard[] = [
         label: quarter.label,
         value: `${formatQuarterNumber(quarter.rate)}%`,
         numeric: quarter.rate,
-        note: quarter.partial ? "through Nov 20 · incl. register" : undefined,
+        note: quarter.partial ? "through Dec 18 · incl. register" : undefined,
         current: quarter.label === "Q4",
       })),
     accent: "green",
@@ -694,9 +698,9 @@ export const throughputNarrative = {
   description:
     "Created vs Ready for PROD or Done measures RWT Consolidated intake and tickets that entered either column. A ticket that entered both in the same month is counted once. QA-lane movement is separate.",
   highlight:
-    "YTD Ready for PROD or Done vs intake is 56.5% (911 entries ÷ 1,611 created). November, through the 20th, is 198 ÷ 303 (65.3%). October is 234 ÷ 415 (56.4%). 113 of October's created tickets are the Oct 29 security register under RWT-1195, and none of them reached either column in October. Outside that register, October is 234 ÷ 302 (77.5%). Of tickets created this year, 846 (52.5%) reached Ready for PROD or Done at least once through Nov 20.",
+    "YTD Ready for PROD or Done vs intake is 59.8% (1,229 entries ÷ 2,054 created). November is 327 ÷ 481 (68.0%). December, through the 18th, is 189 ÷ 265 (71.3%). October is 234 ÷ 415 (56.4%). 113 of October's created tickets are the Oct 29 security register under RWT-1195, and none of them reached either column in October. Outside that register, October is 234 ÷ 302 (77.5%). Of tickets created this year, 1,139 (55.5%) reached Ready for PROD or Done at least once through Dec 18.",
   contextNote:
-    "Counted Nov 20, 2026. RWT Consolidated, May–November. Green bars use status CHANGED TO (\"Ready for PROD\", Done) during the calendar month. November runs through Nov 20. Filter excludes Xray artifacts by their real issue-type name ('Test', not 'Xray Test'). Unique tickets that reached either column YTD = 847; the 911 monthly sum counts 64 tickets in more than one month. January–April had none. October created is 415 on this pull; the Oct 30 file held 404. Those 11 extra tickets are not children of RWT-1195. November intake is 169 tasks, 88 stories, 27 bugs, 12 epics, 4 sub-tasks, and 3 tech-debt tickets. Eight of the 303 are children of RWT-1195, and six children of that epic entered Ready for PROD or Done in November.",
+    "Counted Dec 18, 2026. RWT Consolidated, May–December. Green bars use status CHANGED TO (\"Ready for PROD\", \"PROD Ready\", Done) during the calendar month. The column was renamed PROD Ready; January–November have no transitions under the new name. December runs through Dec 18. November is the full month and matches the Dec 10 file. Filter excludes Xray artifacts by their real issue-type name ('Test', not 'Xray Test'). Unique tickets that reached either column YTD = 1,141; the 1,229 monthly sum counts 88 tickets in more than one month. January–April had none. December intake is 180 tasks, 22 stories, 32 bugs, 19 epics, and 12 sub-tasks. The largest December parents are RWT-1630, Disaster Recovery (31), RWT-1752, Reporter boards (21), RWT-2014, Reporter validation with Customer Support (21), and RWT-1954, hackathon workflow (16).",
 };
 
 /** Monthly bug snapshot */
@@ -796,12 +800,12 @@ export const projectCoverageKpis: ProjectCoverageKpi[] = [
     shortName: "PSA",
     overallCoveragePercent: 50,
     manualCoveragePercent: 50,
-    automationCoveragePercent: 0,
+    automationCoveragePercent: 95,
     testCases: 24,
     highlight:
       "4 of 8 product areas have manual Xray cases (epic RWT-310), distinct from ARF: Start a Review / intake (12), in-product report view (2), Workbook Editor (4), Organization (6). Uncovered: authentication, app chrome / navigation, Reviews list, and sign & finalize. 24 cases total.",
     automationNote:
-      "No automation yet — the product is still in build and the suite would churn against it.",
+      "95% of Parachute Standalone is covered by Playwright.",
   },
 ];
 
@@ -812,28 +816,29 @@ export type BugMonth = {
 };
 
 /**
- * Portfolio-wide YTD product-bug counts — Bug issue type across all five projects
- * (YP + YCVC + RM + ARF + RWT).
- * Jira REST Nov 20, 2026. Detected counts for Jan–Sep match the Oct 30 file.
+ * YTD product-bug counts on RWT. YP, YCVC, RM, and ARF are archived.
+ * Jira REST Dec 18, 2026. project = RWT AND issuetype = Bug, with the usual
+ * exclusions. Resolved is status Done today.
  *
  * Detected = Created date in month; resolved = currently status Done.
  * August excludes 8 infrastructure tickets; September excludes 4.
- * October and November exclude epic RWT-1195. November also excludes sample epic RWT-1504.
- * October is 42, including RWT-1316, RWT-1321, and RWT-1323 filed Oct 30.
- * The October write-up below is the Oct 30 read of 39.
+ * October, November, and December exclude epic RWT-1195.
+ * November also excludes sample epic RWT-1504.
+ * January–April are zero on RWT. Those months' bugs were on the archived projects.
  */
 export const bugsByMonth: BugMonth[] = [
-  { month: "Jan 26", detected: 7, resolved: 4 },
-  { month: "Feb 26", detected: 2, resolved: 2 },
-  { month: "Mar 26", detected: 25, resolved: 21 },
-  { month: "Apr 26", detected: 12, resolved: 11 },
-  { month: "May 26", detected: 14, resolved: 12 },
-  { month: "Jun 26", detected: 27, resolved: 11 },
-  { month: "Jul 26", detected: 42, resolved: 26 },
-  { month: "Aug 26", detected: 35, resolved: 21 },
-  { month: "Sep 26", detected: 39, resolved: 25 },
-  { month: "Oct 26", detected: 42, resolved: 23 },
-  { month: "Nov 26", detected: 19, resolved: 2 },
+  { month: "Jan 26", detected: 0, resolved: 0 },
+  { month: "Feb 26", detected: 0, resolved: 0 },
+  { month: "Mar 26", detected: 0, resolved: 0 },
+  { month: "Apr 26", detected: 0, resolved: 0 },
+  { month: "May 26", detected: 2, resolved: 2 },
+  { month: "Jun 26", detected: 26, resolved: 10 },
+  { month: "Jul 26", detected: 42, resolved: 32 },
+  { month: "Aug 26", detected: 35, resolved: 22 },
+  { month: "Sep 26", detected: 39, resolved: 33 },
+  { month: "Oct 26", detected: 42, resolved: 29 },
+  { month: "Nov 26", detected: 26, resolved: 11 },
+  { month: "Dec 26", detected: 27, resolved: 6 },
 ];
 
 export type BugMixSlice = {
@@ -890,119 +895,220 @@ export type MonthlyBugBrief = {
 };
 
 /**
- * Monthly product-bug reads. November is the Nov 20 Jira REST pull (19 bugs, 2 Done).
- * October stays the Oct 30 read of 39. Epic RWT-1195 and sample epic RWT-1504 are
- * excluded from the counts and shown as their own themes.
+ * Monthly product-bug reads. Jira REST Dec 18, 2026.
+ * December is Dec 1–18. November is the full month.
+ * Epic RWT-1195 and sample epic RWT-1504 stay out of the counts.
  */
 export const monthlyBugBriefs: MonthlyBugBrief[] = [
   {
-    id: "2026-11",
-    monthLabel: "November 2026",
-    rangeLabel: "Nov 1–20",
-    detected: 19,
-    done: 2,
-    priorMonthLabel: "October",
-    priorMonthDetected: 42,
+    id: "2026-12",
+    monthLabel: "December 2026",
+    rangeLabel: "Dec 1–18",
+    detected: 27,
+    done: 6,
+    priorMonthLabel: "November",
+    priorMonthDetected: 26,
     headline:
-      "19 product bugs through Nov 20, down from October's 42 on the chart, all filed in RWT. Eight are Parachute. Two are Done, including the High Banc of California upload. Four High or Highest bugs are still open. Epic RWT-1195 added 5 security bugs this month, and the Greenfield Organics sample epic RWT-1504 added 3. Those 8 stay out of the 19.",
+      "27 product bugs from Dec 1 through Dec 18, all filed in RWT. That is 8 more than the Dec 10 read of 19, and one more than November's full month of 26. Six are Done. Six High or Highest are still open, including a Highest filed today: a bank user saw another bank's request. Five bugs under the security register RWT-1195 stay out of the 27.",
     sourceNote:
-      'Jira REST Nov 20, 2026: project in (YP, YCVC, RM, ARF, RWT) AND issuetype = Bug AND created >= "2026-11-01" AND created < "2026-11-21" AND (parent is EMPTY OR parent not in (RWT-1195, RWT-1504)) AND issuetype NOT IN ("Test", "Test Execution", "Test Plan", "Test Set", "Precondition") = 19, all RWT. Done means status Done (2: RWT-1340, RWT-1430). Grouping: label Parachute, Standalone, or parachute, or a Parachute summary = 8; label CS and not VC = 1; label VC = 2; the other 8 have no Parachute, CS, or VC label. Excluded: parent = RWT-1195 = 5 (RWT-1436 Highest, RWT-1530 High, RWT-1390 High, RWT-1501 Medium, RWT-1440 Low) and parent = RWT-1504 = 3 sample bugs. Severity of the 19: Highest 2, High 3, Medium 12, Low 2. Status: Done 2, Ready for Stage 1, Review 1, To Do 15.',
+      'Jira REST Dec 18, 2026: project in (YP, YCVC, RM, ARF, RWT) AND issuetype = Bug AND created >= "2026-12-01" AND created < "2026-12-19" AND (parent is EMPTY OR parent not in (RWT-1195, RWT-1504)) AND key not in the documented infra keys = 27, all RWT. The Dec 10 pull of the same query through created < "2026-12-11" was 19. Done means status Done (6: RWT-1816, RWT-1824, RWT-1885, RWT-1899, RWT-1911, RWT-1932). Severity: Highest 4, High 7, Medium 15, Low 1. Status: To Do 15, Done 6, Review 2, In Progress 2, QA Ready 1, CS Ready 1. Excluded: parent = RWT-1195 = 5 (RWT-1984 High, RWT-1812 High, RWT-1983 Medium, RWT-1980 Medium, RWT-1811 Medium). parent = RWT-1504 = 0.',
     stats: [
-      { label: "Reported", value: 19, hint: "October's chart finished at 42" },
-      { label: "Done", value: 2, hint: "Upload failure and a Parachute date fix" },
-      { label: "High, still open", value: 4, hint: "2 Highest and 2 High" },
-      { label: "Left out", value: 8, hint: "5 security-register, 3 sample-epic" },
+      { label: "Reported", value: 27, hint: "November finished at 26" },
+      { label: "Done", value: 6, hint: "Three of four Highest are Done" },
+      { label: "High, still open", value: 6, hint: "1 Highest and 5 High" },
+      { label: "Left out", value: 5, hint: "Security register RWT-1195" },
     ],
     severity: [
-      { label: "Highest", count: 2 },
-      { label: "High", count: 3 },
-      { label: "Medium", count: 12 },
-      { label: "Low", count: 2 },
+      { label: "Highest", count: 4 },
+      { label: "High", count: 7 },
+      { label: "Medium", count: 15 },
+      { label: "Low", count: 1 },
     ],
     pipeline: [
-      { label: "Done", count: 2 },
-      { label: "Ready for Stage", count: 1 },
-      { label: "Review", count: 1 },
       { label: "To Do", count: 15 },
+      { label: "Done", count: 6 },
+      { label: "Review", count: 2 },
+      { label: "In Progress", count: 2 },
+      { label: "QA Ready", count: 1 },
+      { label: "CS Ready", count: 1 },
     ],
     themes: [
       {
-        id: "parachute",
-        title: "Parachute",
+        id: "reporting",
+        title: "Reporting platform",
         count: 8,
-        summary: "Standalone reviews, the workbook, and one completion that production refuses.",
-        area: "One is Done. None of the eight are High.",
+        summary: "RW Reporter boards, the bank build, the id join between Gold and the semantic layer, and Standalone reviews that are not recorded.",
+        area: "Two are Done, including the High join bug.",
         lines: [
-          { label: "Signing", issue: "After a failed seal, the signature stays and Sign & finalize stays disabled", status: "To Do" },
-          { label: "Source pane", issue: "Sometimes never loads the appraisal", status: "To Do" },
-          { label: "Add finding", issue: "Saves a severity a finding does not have", status: "To Do" },
-          { label: "Configure", issue: "A reviewer-only user gets a raw 403", status: "To Do" },
-          { label: "Review date", issue: "Correcting it records the raw {{review_date}} placeholder", status: "To Do" },
-          { label: "Replaced report", issue: "A report swapped mid-review keeps the old review", status: "To Do" },
-          { label: "Effective date", issue: "Falls back to the report date when the appraisal states none", status: "Done" },
-          { label: "Completions", issue: "Production refuses Standalone review completions", status: "To Do" },
+          { label: "Joins", issue: "Gold and the semantic layer compare ids with case, so a bank whose ids are uniqueidentifier loses its joins", status: "Done · High" },
+          { label: "Bank build", issue: "The bank build stops on a new SQL Server volume", status: "Done" },
+          { label: "Billing cycle", issue: "The period arrows leave the billing cycle", status: "To Do" },
+          { label: "Parachute board", issue: "An AI review status in lower case is not counted", status: "To Do" },
+          { label: "Parity", issue: "Two parity checks stop on the case bank", status: "To Do" },
+          { label: "Ledger", issue: "Transaction fees in the Banks table differ from the Ledger for the cycle in progress", status: "To Do" },
+          { label: "Vendor fee", issue: "The vendor fee differs from KReports in the Transaction Report and in Completed Requests", status: "To Do" },
+          { label: "Standalone reviews", issue: "Reviews of banks on Parachute Standalone are not recorded, because the event has no review id", status: "Review" },
         ],
       },
       {
         id: "customer",
         title: "Customer bank",
-        count: 1,
-        summary: "One named-bank bug, and it is Done.",
+        count: 9,
+        summary: "Named-bank follow-ups, Vendor Circle mail, and a cross-bank request. One Highest is in QA Ready. None of these nine are Done.",
+        lines: [
+          { label: "Cross-bank", issue: "A bank user saw a request of a different bank because the request inherited the LO layout", status: "QA Ready · Highest" },
+          { label: "Fifth Third", issue: "Request Property Detail Report disappears from the Property Edit menu after each deploy", status: "To Do · High" },
+          { label: "Vendor Circle", issue: "Vendor update notification emails are not reaching the Vendor Credential Administrator", status: "In Progress · High" },
+          { label: "State license", issue: "A new State License writes no Change Log entry", status: "CS Ready · High" },
+          { label: "Zions", issue: "Task Summary dashlet shows 414 Request-URI Too Large", status: "To Do" },
+          { label: "Zions save", issue: "Changing the Job Manager and the Request Type in one save sometimes leaves the new Job Manager with no assignment", status: "To Do" },
+          { label: "Back button", issue: "The Back button on Create a Request creates duplicate property and request records", status: "To Do" },
+          { label: "Cloned request", issue: "A cloned request with a new Request Type can be submitted with empty required fields", status: "To Do" },
+          { label: "Citizens", issue: "Change Log is missing labels", status: "To Do" },
+        ],
+      },
+      {
+        id: "credentials",
+        title: "Vendor credentials",
+        count: 3,
+        summary: "The nightly expiration and renewal jobs. All three are Done.",
+        lines: [
+          { label: "Exempted types", issue: "Vendor types exempted before vendor types were turned on are unapproved by the nightly job", status: "Done · Highest" },
+          { label: "Not required", issue: "Vendor types are unapproved when Not required is stored only on the vendor record", status: "Done · Highest" },
+          { label: "Override", issue: "Expiration and renewal jobs should use only the vendor type override", status: "Done · High" },
+        ],
+      },
+      {
+        id: "other",
+        title: "Other",
+        count: 7,
+        summary: "Bulk bid copy, Studio, a vendor-list filter, a vendor web form, a bank file transfer, and two DevOps repair-script bugs. One Highest is Done.",
+        lines: [
+          { label: "Sandbox", issue: "A repair script and the seed files answer with no sign-in", status: "Done · Highest" },
+          { label: "Production", issue: "The same repair script and seed files answered with no sign-in on production and dev", status: "In Progress · High" },
+          { label: "File transfer", issue: "A connection dropped by CB Bank's SFTP server mid-transfer ends with an unhandled exception", status: "Review · High" },
+          { label: "Vendor form", issue: "Once a report is stored, the vendor can't submit an invoice because Appraised Value and Effective Date are required", status: "To Do" },
+          { label: "Bulk bid", issue: "The Bulk Bid Not Accepted email has a broken sentence and no request detail", status: "To Do" },
+          { label: "Studio", issue: "Restore Default and View History return HTTP 500 on Vendor Bid Response", status: "To Do" },
+          { label: "Vendor list", issue: "Specialty, Region, and Subregion filters show (0)", status: "To Do" },
+        ],
+      },
+    ],
+    watch: [
+      {
+        key: "RWT-2070",
+        url: "https://realwired.atlassian.net/browse/RWT-2070",
+        priority: "Highest",
+        status: "QA Ready",
+        summary: "A bank user saw a request of a different bank because the request inherited the LO layout. It happened again after YP-1281.",
+      },
+      {
+        key: "RWT-2069",
+        url: "https://realwired.atlassian.net/browse/RWT-2069",
+        priority: "High",
+        status: "To Do",
+        summary: "Fifth Third: Request Property Detail Report disappears from the Property Edit menu after each deploy.",
+      },
+      {
+        key: "RWT-1850",
+        url: "https://realwired.atlassian.net/browse/RWT-1850",
+        priority: "High",
+        status: "In Progress",
+        summary: "Vendor Circle update notification emails are not reaching the Vendor Credential Administrator.",
+      },
+      {
+        key: "RWT-1907",
+        url: "https://realwired.atlassian.net/browse/RWT-1907",
+        priority: "High",
+        status: "In Progress",
+        summary: "YouConnect production and dev: the repair script and the seed files answered with no sign-in.",
+      },
+    ],
+  },
+  {
+    id: "2026-11",
+    monthLabel: "November 2026",
+    rangeLabel: "Nov 1–30",
+    detected: 26,
+    done: 11,
+    priorMonthLabel: "October",
+    priorMonthDetected: 42,
+    headline:
+      "26 product bugs in November, all filed in RWT. That is 7 more than the Nov 20 read of 19, once the last ten days are included, and still under October's 42. Eleven are Done, two more than on Dec 10. Three High or Highest are still open, including United Community Bank. Ten more bugs stay out of the 26: 7 under the security register RWT-1195 and 3 under the Greenfield sample epic RWT-1504.",
+    sourceNote:
+      'Jira REST Dec 18, 2026: project in (YP, YCVC, RM, ARF, RWT) AND issuetype = Bug AND created >= "2026-11-01" AND created < "2026-12-01" AND (parent is EMPTY OR parent not in (RWT-1195, RWT-1504)) AND key not in the documented infra keys = 26, all RWT. The Nov 20 pull of the same query through created < "2026-11-21" was 19. Done means status Done today (11: RWT-1340, RWT-1430, RWT-1433, RWT-1498, RWT-1659, RWT-1683, RWT-1684, RWT-1685, RWT-1705, RWT-1718, RWT-1719). The two that moved to Done after Dec 10 are RWT-1433 and RWT-1659. Severity: Highest 1, High 6, Medium 17, Low 2. Status: Done 11, To Do 12, PROD Ready 1, In Progress 1, Won\'t Do 1. Excluded: parent = RWT-1195 = 7 and parent = RWT-1504 = 3.',
+    stats: [
+      { label: "Reported", value: 26, hint: "October's chart finished at 42" },
+      { label: "Done", value: 11, hint: "RWT-1433 and RWT-1659 closed since Dec 10" },
+      { label: "High, still open", value: 3, hint: "1 Highest and 2 High" },
+      { label: "Left out", value: 10, hint: "7 security-register, 3 sample-epic" },
+    ],
+    severity: [
+      { label: "Highest", count: 1 },
+      { label: "High", count: 6 },
+      { label: "Medium", count: 17 },
+      { label: "Low", count: 2 },
+    ],
+    pipeline: [
+      { label: "To Do", count: 12 },
+      { label: "Done", count: 11 },
+      { label: "PROD Ready", count: 1 },
+      { label: "In Progress", count: 1 },
+      { label: "Won't Do", count: 1 },
+    ],
+    themes: [
+      {
+        id: "parachute",
+        title: "Parachute",
+        count: 10,
+        summary: "Standalone reviews, the workbook, and two report bugs that are Done.",
+        area: "Four are Done, including both High report bugs.",
+        lines: [
+          { label: "Effective date", issue: "Falls back to the report date when the appraisal states none", status: "Done" },
+          { label: "Add finding", issue: "Saves a severity a finding does not have", status: "Done" },
+          { label: "Check script", issue: "check-parachute.sh is committed as non-executable", status: "Done · High" },
+          { label: "Drill-down", issue: "The By bank and By request type tables do not drill down", status: "Done · High" },
+          { label: "Completions", issue: "Production refuses Standalone review completions", status: "Won't Do" },
+          { label: "Replaced report", issue: "A report swapped mid-review keeps the old review", status: "To Do" },
+          { label: "Review date", issue: "Correcting it records the raw {{review_date}} placeholder", status: "To Do" },
+          { label: "Source pane", issue: "Sometimes never loads the appraisal", status: "To Do" },
+          { label: "Signing", issue: "After a failed seal, the signature stays and Sign & finalize stays disabled", status: "To Do" },
+          { label: "Configure", issue: "A reviewer-only user gets a raw 403", status: "To Do" },
+        ],
+      },
+      {
+        id: "transactions",
+        title: "Transactions report",
+        count: 4,
+        summary: "Hackathon drill-down bugs on the Transactions report. All four are Done.",
+        lines: [
+          { label: "Drill-down", issue: "The rows of a figure do not show the bank", status: "Done" },
+          { label: "Average fee", issue: "The drill-down shows $42 while the figure shows $41.53", status: "Done" },
+          { label: "Legend", issue: "Order volume has no legend", status: "Done" },
+          { label: "Zero fees", issue: "Avg Realwired transaction fee counts orders with a fee of $0", status: "Done" },
+        ],
+      },
+      {
+        id: "customer",
+        title: "Customer bank",
+        count: 3,
+        summary: "Three bugs carry the CS label. Two are Done. Two are also Vendor Circle.",
         lines: [
           { label: "Banc of California", issue: "Upload fails on a 143 MB file", status: "Done · High" },
+          { label: "United Community", issue: "No vendors connected to Vendor Circle, so the client cannot vet about 1,400 updates", status: "PROD Ready · Highest" },
+          { label: "Merged profiles", issue: "Save error on merged Vendor Circle profiles", status: "Done · High" },
         ],
       },
       {
-        id: "vendor-circle",
-        title: "Vendor Circle",
-        count: 2,
-        summary: "Neither is Done. United Community Bank is Highest and still To Do.",
+        id: "other",
+        title: "Other",
+        count: 9,
+        summary: "Scheduler, vendor letters, imports, and credential screens. Two High bugs are still To Do.",
         lines: [
-          { label: "United Community Bank", issue: "No vendors connected, so about 1,400 updates cannot be vetted", status: "To Do · Highest" },
-          { label: "Vendor import", issue: "High-license imports hit a memory limit", status: "To Do" },
-        ],
-      },
-      {
-        id: "youconnect",
-        title: "YouConnect, no bank label",
-        count: 8,
-        summary: "Not Parachute, and not labeled as a customer or Vendor Circle bug.",
-        area: "Three are High or Highest and still open. The reupload bug is Ready for Stage.",
-        lines: [
-          { label: "Employees", issue: "A non-admin can change any user, including making themselves admin", status: "Review · Highest" },
-          { label: "Mass update", issue: "A field turned off can still be changed by a hand-made request", status: "To Do · High" },
           { label: "Vendor letters", issue: "Preview returns a filled-in letter to anyone not logged in", status: "To Do · High" },
-          { label: "Reupload", issue: "Report and invoice reupload run from a GET link with no CSRF token", status: "Ready for Stage" },
-          { label: "Web form", issue: "Comments can be posted on requests the vendor is not engaged on", status: "To Do" },
-          { label: "Webhook", issue: "\"Order report uploaded\" is not sent on reupload", status: "To Do" },
-          { label: "KReports", issue: "A delivered email shows Send Error, and a resend sends it again", status: "To Do" },
-          { label: "KReports", issue: "Overlapping passes send the same scheduled report twice", status: "To Do" },
-        ],
-      },
-      {
-        id: "security-register",
-        title: "Security register, excluded",
-        count: 5,
-        summary: "Filed in November under epic RWT-1195. None are in the 19.",
-        area: "One is Highest and two are High. All five are still To Do.",
-        lines: [
-          { label: "Document links", issue: "API download links work without a login and accept any signature", status: "To Do · Highest" },
-          { label: "Credentials", issue: "Vendor Circle's repository stores AWS passwords in plain text", status: "To Do · High" },
-          { label: "SQL", issue: "public_download builds its access check from unescaped request values", status: "To Do · High" },
-          { label: "Email attachments", issue: "Any logged-in user with the link can download them", status: "To Do" },
-          { label: "SSO", issue: "Login can match a deleted duplicate user", status: "To Do" },
-        ],
-      },
-      {
-        id: "sample-epic",
-        title: "Sample epic, excluded",
-        count: 3,
-        summary: "Greenfield Organics is a sample epic, RWT-1504, not a RealWired product.",
-        area: "These three stay out of the 19. One is High and In Progress.",
-        lines: [
-          { label: "Search", issue: "Returns stale results after product updates", status: "Review" },
-          { label: "Images", issue: "Product images do not load on Safari mobile", status: "To Do" },
-          { label: "Cart", issue: "Total is wrong when several discount codes are applied", status: "In Progress · High" },
+          { label: "Request documents", issue: "Select save accepts calls without a signed-in user", status: "To Do · High" },
+          { label: "Scheduler", issue: "Overlapping passes send the same scheduled report twice", status: "To Do" },
+          { label: "Send error", issue: "A report email some recipients got shows Send Error, and a resend sends it again", status: "To Do" },
         ],
       },
     ],
@@ -1011,211 +1117,22 @@ export const monthlyBugBriefs: MonthlyBugBrief[] = [
         key: "RWT-1586",
         url: "https://realwired.atlassian.net/browse/RWT-1586",
         priority: "Highest",
-        status: "To Do",
-        summary: "United Community Bank has no vendors connected to Vendor Circle, so the client cannot vet about 1,400 updates.",
-      },
-      {
-        key: "RWT-1528",
-        url: "https://realwired.atlassian.net/browse/RWT-1528",
-        priority: "Highest",
-        status: "Review",
-        summary: "A non-admin can change any user through Employees, including making themselves an admin.",
-      },
-      {
-        key: "RWT-1590",
-        url: "https://realwired.atlassian.net/browse/RWT-1590",
-        priority: "High",
-        status: "To Do",
-        summary: "A field turned off for mass update can still be changed by a hand-made request.",
+        status: "PROD Ready",
+        summary: "United Community Bank: no vendors connected to Vendor Circle.",
       },
       {
         key: "RWT-1407",
         url: "https://realwired.atlassian.net/browse/RWT-1407",
         priority: "High",
         status: "To Do",
-        summary: "Vendor letter preview returns a request's filled-in letter to anyone who is not logged in.",
+        summary: "Vendor Letters preview returns a request's filled-in letter to anyone not logged in.",
       },
       {
-        key: "RWT-1436",
-        url: "https://realwired.atlassian.net/browse/RWT-1436",
-        priority: "Highest",
-        status: "To Do",
-        summary: "Security register: document download links from the API work without a login and accept any signature.",
-      },
-      {
-        key: "RWT-1390",
-        url: "https://realwired.atlassian.net/browse/RWT-1390",
+        key: "RWT-1650",
+        url: "https://realwired.atlassian.net/browse/RWT-1650",
         priority: "High",
         status: "To Do",
-        summary: "Security register: public_download builds its document access check from unescaped request values.",
-      },
-    ],
-  },
-  {
-    id: "2026-10",
-    monthLabel: "October 2026",
-    rangeLabel: "Oct 1–30",
-    detected: 39,
-    done: 17,
-    priorMonthLabel: "September",
-    priorMonthDetected: 39,
-    headline:
-      "39 product bugs through Oct 30, matching September, all filed in RWT. Seventeen are the Parachute integration and 17 are Done, including the only Highest. Four High bugs are still open. Epic RWT-1195 added 90 security and dependency bugs on Oct 29. Those are excluded from the 39: 42 Dependabot findings are Won't Do, and 14 other High or Highest findings are still To Do, including an unauthenticated SQL injection.",
-    sourceNote:
-      'Jira REST Oct 30, 2026: project in (YP, YCVC, RM, ARF, RWT) AND issuetype = Bug AND created >= "2026-10-01" AND created < "2026-10-31" AND (parent is EMPTY OR parent != RWT-1195) = 39, all RWT. Done means status Done (17). No documented infrastructure keys in this set. Grouping: parent in (RWT-832, RWT-833), label Parachute or Standalone, or a Parachute / AI Review summary = 17; label CS excluding Vendor Circle (parent RWT-224 or label VC) = 10; Vendor Circle = 3; the other 9 have no parent and no CS, VC, or Parachute label. Excluded: parent = RWT-1195 = 90 bugs (48 Dependabot, of which 42 are Won\'t Do and 6 critical CVEs are still To Do; 14 non-Dependabot High or Highest are To Do, including RWT-1196 and RWT-1197). The Nov 20 chart counts 42 October product bugs and 23 Done. The three added tickets, all filed Oct 30, are RWT-1316 and RWT-1321 (Parachute workbook) and RWT-1323 (vendor mass update). This write-up stays the Oct 30 read.',
-    stats: [
-      { label: "Reported", value: 39, hint: "September finished at 39" },
-      { label: "Done", value: 17, hint: "3 of the 17 closed with no QA required" },
-      { label: "Security register", value: 90, hint: "Excluded · 42 Dependabot are Won't Do" },
-      { label: "High, still open", value: 4, hint: "None are Highest" },
-    ],
-    severity: [
-      { label: "Highest", count: 1 },
-      { label: "High", count: 9 },
-      { label: "Medium", count: 24 },
-      { label: "Low", count: 5 },
-    ],
-    pipeline: [
-      { label: "Done", count: 17 },
-      { label: "Ready for PROD", count: 1 },
-      { label: "Ready for Stage", count: 3 },
-      { label: "Review", count: 1 },
-      { label: "In Progress", count: 5 },
-      { label: "Hold", count: 1 },
-      { label: "To Do", count: 11 },
-    ],
-    themes: [
-      {
-        id: "parachute",
-        title: "Parachute integration",
-        count: 17,
-        summary: "YouConnect orders and the Parachute app itself.",
-        area: "Nine are Done. The open High is a Bedrock call that can pin a worker for up to 28 hours.",
-        lines: [
-          { label: "Address", issue: "Shows an address the bank never entered", status: "Done" },
-          { label: "Sign-in", issue: "Screen flashes before it knows you are signed in", status: "Done" },
-          { label: "Cancel", issue: "Can't cancel a review from YouConnect", status: "To Do" },
-          { label: "Client name", issue: "Cover still shows a merge token", status: "Done" },
-          { label: "Review type", issue: "Admin order also creates a Technical review", status: "Done · High" },
-          { label: "Property type", issue: "Category and type joined with an underscore", status: "Done" },
-          { label: "Role copy", issue: "Says the role is granted directly", status: "Done" },
-          { label: "Deadline", issue: "A miss never tells YouConnect", status: "Done · High" },
-          { label: "Reviews list", issue: "A signed review's lock icons shove the badges out of line", status: "Done" },
-          { label: "AI worker", issue: "A Bedrock call that never returns can pin a worker for 28 hours", status: "To Do · High" },
-          { label: "Second order", issue: "A replay for the same appraisal leaves YouConnect at Initiated", status: "Done" },
-          { label: "Draft copy", issue: "The attached draft is called the signed document", status: "To Do" },
-          { label: "Org logo", issue: "Bank Admin gets a 403 uploading the organization logo", status: "Ready for Stage" },
-          { label: "Page cites", issue: "Cited pages come from the engine page table", status: "In Progress" },
-          { label: "Signed letter", issue: "HTML in the signer name renders as markup", status: "In Progress" },
-          { label: "Template", issue: "Hiding a group's first subsection prints its letter twice", status: "To Do" },
-          { label: "Source pane", issue: "Previous page jumps back to page 1 after a scroll", status: "To Do" },
-        ],
-      },
-      {
-        id: "customer",
-        title: "Customer bank issues",
-        count: 10,
-        summary: "Eight named banks, plus two YouConnect issues.",
-        area: "Seven of the eight bank bugs are Done. Washington Trust is High and in progress. The JM notification picker is waiting on stage.",
-        lines: [
-          { label: "NBT Bank", issue: "Engagement acceptance error", status: "Done · Highest" },
-          { label: "Renasant Bank", issue: "Scheduled reports not sending", status: "Done · High" },
-          { label: "Valley National", issue: "LO bid selection doesn't stick", status: "Done" },
-          { label: "Stock Yards", issue: "Solicitation timer doesn't hold", status: "Done" },
-          { label: "Horizon Farm Credit", issue: "Studio relabel wouldn't complete", status: "Done" },
-          { label: "Builders Capital", issue: "Vendor email address missing", status: "Done · High" },
-          { label: "Oxford", issue: "Map shows other banks' properties with AMC Mode on", status: "Done · High" },
-          { label: "Washington Trust", issue: "Vendor Circle link in the email expires immediately", status: "In Progress · High" },
-          { label: "YouConnect", issue: "JM notification picker lists the wrong people", status: "Ready for Stage" },
-          { label: "YouConnect", issue: "Credential overrides missing from the change log", status: "In Progress" },
-        ],
-      },
-      {
-        id: "vendor-circle",
-        title: "Vendor Circle",
-        count: 3,
-        summary: "None are Done. Vendor Merge is waiting on stage. The notification bug is on Hold.",
-        lines: [
-          { label: "Vendor Merge", issue: "No link in admin navigation", status: "Ready for Stage" },
-          { label: "Notifications", issue: "Unmonitored vendors still email the credential admin", status: "Hold · High" },
-          { label: "Merged vendor", issue: "A merged-away profile still opens by URL", status: "To Do" },
-        ],
-      },
-      {
-        id: "other",
-        title: "No epic or customer label",
-        count: 9,
-        summary: "Not on a Parachute epic, and not labeled as a customer or Vendor Circle bug.",
-        area: "One is Done. Notes search is Ready for PROD. The open High is a scheduled-report job that stays stuck for 24 hours after a crash.",
-        lines: [
-          { label: "Section delete", issue: "Deleting a section has no undo", status: "Done" },
-          { label: "Notes", issue: "Advanced Search never opens", status: "Ready for PROD" },
-          { label: "Credentials", issue: "Vendor-type expiration overrides are ignored", status: "To Do" },
-          { label: "Credentials", issue: "Blank vendor status skips liability and the master agreement", status: "To Do" },
-          { label: "Web form", issue: "Date validation returns HTTP 500", status: "To Do" },
-          { label: "API accounts", issue: "The list page sends users away with no unauthorized message", status: "To Do" },
-          { label: "Front end", issue: "Minified JavaScript cannot be regenerated from source", status: "In Progress" },
-          { label: "Vendor updates", issue: "Non-monitored vendors still create updates from a cached config", status: "Review" },
-          { label: "Scheduled reports", issue: "A crashed job stays stuck for 24 hours", status: "To Do · High" },
-        ],
-      },
-      {
-        id: "security-register",
-        title: "Security register, excluded",
-        count: 90,
-        summary: "Filed Oct 29 under epic RWT-1195, from findings Henrique recorded while doing other YouConnect work.",
-        area: "42 Dependabot findings are Won't Do. Six critical dependency CVEs are still To Do. Fourteen other High or Highest findings are To Do, led by an unauthenticated SQL injection and a deploy key that any branch workflow can reach.",
-        lines: [
-          { label: "SQL injection", issue: "Unauthenticated getDocument entry point", status: "To Do · Highest" },
-          { label: "Deploy key", issue: "SSH key reachable from any branch workflow", status: "To Do · Highest" },
-          { label: "IDOR", issue: "download.php checks access before it loads the record", status: "To Do · High" },
-          { label: "Public download", issue: "fromAdmin=1 skips the token check", status: "To Do · High" },
-          { label: "Dependabot", issue: "48 dependency findings, 42 marked Won't Do", status: "6 critical still To Do" },
-        ],
-      },
-    ],
-    watch: [
-      {
-        key: "RWT-960",
-        url: "https://realwired.atlassian.net/browse/RWT-960",
-        priority: "High",
-        status: "Hold",
-        summary: "Vendor Circle still emails the credential admin about vendors that are not monitored.",
-      },
-      {
-        key: "RWT-1018",
-        url: "https://realwired.atlassian.net/browse/RWT-1018",
-        priority: "High",
-        status: "To Do",
-        summary: "A Bedrock call that never returns can pin an AI Review worker for up to 28 hours.",
-      },
-      {
-        key: "RWT-1186",
-        url: "https://realwired.atlassian.net/browse/RWT-1186",
-        priority: "High",
-        status: "In Progress",
-        summary: "Washington Trust's vendor circle link expires as soon as the email goes out.",
-      },
-      {
-        key: "RWT-1313",
-        url: "https://realwired.atlassian.net/browse/RWT-1313",
-        priority: "High",
-        status: "To Do",
-        summary: "When a scheduled job crashes, Run Scheduled Reports stays stuck for 24 hours.",
-      },
-      {
-        key: "RWT-1196",
-        url: "https://realwired.atlassian.net/browse/RWT-1196",
-        priority: "Highest",
-        status: "To Do",
-        summary: "Security register: SQL injection in the unauthenticated getDocument entry point.",
-      },
-      {
-        key: "RWT-1197",
-        url: "https://realwired.atlassian.net/browse/RWT-1197",
-        priority: "Highest",
-        status: "To Do",
-        summary: "Security register: the deploy role and SSH key are reachable from any branch workflow.",
+        summary: "Request Documents Select accepts a save without a signed-in user.",
       },
     ],
   },
@@ -1229,82 +1146,51 @@ export type BugsByProject = {
 };
 
 /**
- * Per-project YTD bug drill-down. Jira REST Nov 20, 2026.
- * October product bugs are 42 and November's are 19, all RWT, after excluding epic RWT-1195
- * and, in November, sample epic RWT-1504. ARF is absent because no Bug-type tickets were
- * filed against it this year; its defects were logged in YP or, from June, in RWT.
+ * The two live RWT boards, splitting bugsByMonth. Jira REST Dec 18, 2026.
+ * Projects & Features (board 271) is project = RWT. YP + VC + Onboarding (board 236)
+ * is the same bugs labeled YP, VC, Onboarding, Support, or CS.
+ * The Projects & Features row is the remainder, so the two rows sum to the chart.
+ * Jira `labels not in` drops unlabeled bugs, so the remainder is the RWT total
+ * minus the labeled count, not that JQL.
+ * Same exclusions as bugsByMonth. YP, YCVC, RM, and ARF are archived.
  */
 export const bugsByProject: BugsByProject[] = [
   {
-    projectId: "rwt",
-    projectName: "RWT Consolidated",
+    projectId: "features",
+    projectName: "Projects & Features",
     shortName: "RWT",
     months: [
       { month: "Jan", detected: 0, resolved: 0 },
       { month: "Feb", detected: 0, resolved: 0 },
       { month: "Mar", detected: 0, resolved: 0 },
       { month: "Apr", detected: 0, resolved: 0 },
-      { month: "May", detected: 2, resolved: 2 },
-      { month: "Jun", detected: 26, resolved: 10 },
-      { month: "Jul", detected: 42, resolved: 26 },
-      { month: "Aug", detected: 35, resolved: 21 },
-      { month: "Sep", detected: 39, resolved: 25 },
-      { month: "Oct", detected: 42, resolved: 23 },
-      { month: "Nov", detected: 19, resolved: 2 },
+      { month: "May", detected: 0, resolved: 0 },
+      { month: "Jun", detected: 15, resolved: 2 },
+      { month: "Jul", detected: 14, resolved: 6 },
+      { month: "Aug", detected: 7, resolved: 2 },
+      { month: "Sep", detected: 8, resolved: 6 },
+      { month: "Oct", detected: 27, resolved: 17 },
+      { month: "Nov", detected: 21, resolved: 9 },
+      { month: "Dec", detected: 17, resolved: 6 },
     ],
   },
   {
-    projectId: "yp",
-    projectName: "YouConnect Production",
-    shortName: "YP",
-    months: [
-      { month: "Jan", detected: 5, resolved: 2 },
-      { month: "Feb", detected: 2, resolved: 2 },
-      { month: "Mar", detected: 7, resolved: 6 },
-      { month: "Apr", detected: 4, resolved: 4 },
-      { month: "May", detected: 11, resolved: 9 },
-      { month: "Jun", detected: 1, resolved: 1 },
-      { month: "Jul", detected: 0, resolved: 0 },
-      { month: "Aug", detected: 0, resolved: 0 },
-      { month: "Sep", detected: 0, resolved: 0 },
-      { month: "Oct", detected: 0, resolved: 0 },
-      { month: "Nov", detected: 0, resolved: 0 },
-    ],
-  },
-  {
-    projectId: "ycvc",
-    projectName: "YC Vendor Circle",
-    shortName: "YCVC",
+    projectId: "yp-vc",
+    projectName: "YP + VC + Onboarding",
+    shortName: "YP+VC",
     months: [
       { month: "Jan", detected: 0, resolved: 0 },
       { month: "Feb", detected: 0, resolved: 0 },
-      { month: "Mar", detected: 14, resolved: 12 },
-      { month: "Apr", detected: 3, resolved: 3 },
-      { month: "May", detected: 0, resolved: 0 },
-      { month: "Jun", detected: 0, resolved: 0 },
-      { month: "Jul", detected: 0, resolved: 0 },
-      { month: "Aug", detected: 0, resolved: 0 },
-      { month: "Sep", detected: 0, resolved: 0 },
-      { month: "Oct", detected: 0, resolved: 0 },
-      { month: "Nov", detected: 0, resolved: 0 },
-    ],
-  },
-  {
-    projectId: "rm",
-    projectName: "Reporting Microservice",
-    shortName: "RM",
-    months: [
-      { month: "Jan", detected: 2, resolved: 2 },
-      { month: "Feb", detected: 0, resolved: 0 },
-      { month: "Mar", detected: 4, resolved: 3 },
-      { month: "Apr", detected: 5, resolved: 4 },
-      { month: "May", detected: 1, resolved: 1 },
-      { month: "Jun", detected: 0, resolved: 0 },
-      { month: "Jul", detected: 0, resolved: 0 },
-      { month: "Aug", detected: 0, resolved: 0 },
-      { month: "Sep", detected: 0, resolved: 0 },
-      { month: "Oct", detected: 0, resolved: 0 },
-      { month: "Nov", detected: 0, resolved: 0 },
+      { month: "Mar", detected: 0, resolved: 0 },
+      { month: "Apr", detected: 0, resolved: 0 },
+      { month: "May", detected: 2, resolved: 2 },
+      { month: "Jun", detected: 11, resolved: 8 },
+      { month: "Jul", detected: 28, resolved: 26 },
+      { month: "Aug", detected: 28, resolved: 20 },
+      { month: "Sep", detected: 31, resolved: 27 },
+      { month: "Oct", detected: 15, resolved: 12 },
+      { month: "Nov", detected: 5, resolved: 2 },
+      { month: "Dec", detected: 10, resolved: 0 },
     ],
   },
 ];
